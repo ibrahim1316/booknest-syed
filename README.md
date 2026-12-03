@@ -8,14 +8,7 @@
 
  **Tech Stack Versions** :
 
-| Technology | Version |
-|---|---|
-| Node.js | v26.13.1 |
-| npm | 11.20.0 |
-| Python | 3.14.10 |
-| pip | 26.2.2 |
-| PostgreSQL | 19.0 |
-| Git | 2.56.1.windows.1 |    
+ -Node.js  v26.13.1, -npm  11.20.0, -Python 3.14.10, -pip 26.2.2, -PostgreSQL 19.0, -Git 2.56.1.windows.1    
 
  
 
