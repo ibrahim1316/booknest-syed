@@ -3,7 +3,7 @@ def main():
     print(count_vowels(title))
 
 def count_vowels(title):
-    """ This function return the count of vowels present in the given title."""
+    """ This function return the count of vowels present in the given title.hehe"""
     title=title.strip().lower()
     count=0
     for ch in title:
