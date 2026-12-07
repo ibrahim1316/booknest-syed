@@ -14,4 +14,4 @@ def pyramid(len):
 
 main()
     
-            
+

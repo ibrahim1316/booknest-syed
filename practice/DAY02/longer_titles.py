@@ -4,9 +4,8 @@ def main():
     list1 = []
     for i in range(n):
         list1.append(input("enter: "))
-    result = longerTitle(list1,size)
-    for t in result:
-        print(t)
+    result = longer_titles(list1,size)
+    print(result)
 
 def longer_titles(list1,size):
     """ This function return title's list who has more characters than given size"""
