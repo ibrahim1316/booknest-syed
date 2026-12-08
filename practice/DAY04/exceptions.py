@@ -1,0 +1,2 @@
+class BookNotAvailableError(Exception):
+    pass

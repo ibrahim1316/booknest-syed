@@ -1,0 +1,78 @@
+from exceptions import BookNotAvailableError
+
+class Library:
+    def __init__(self):
+        self.books={}
+        self.members={}
+
+    def add_book(self,book):
+        """This function is used to ass book to the library."""
+        if book.isbn in self.books:
+            raise ValueError("Book already exists.")
+        self.books[book.isbn]=book
+
+
+    def list_books(self):
+        """This function list all the books present in the library."""
+        return list(self.books.values())
+
+
+    def borrow_book(self,isbn, member_id):
+        """This function is used for borrowing a book from library."""
+        if isbn not in self.books:
+            raise ValueError("Book not found")
+
+        if member_id not in self.members:
+            raise ValueError("Member not found")
+
+        book = self.books[isbn]
+
+        if book.available_copies == 0:
+            raise BookNotAvailableError("No copies available.")
+        
+        book.available_copies-=1
+        self.members[member_id].borrow_book(isbn) #objects collaborating with each other
+
+
+    def return_book(self,isbn,member_id):
+        """This function is used to return the borrowed book to the library."""
+        if isbn not in self.books:
+            raise ValueError("Book not found")
+        if member_id not in self.members:
+            raise ValueError("Member not found")
+
+        member = self.members[member_id]
+
+        if isbn not in member.borrowed_books:
+            raise ValueError("This person has not borrowed the book")
+        
+        member.return_book(isbn)
+        self.books[isbn].available_copies += 1 
+
+    def add_member(self,member):
+        """This function is used to add a member to library."""
+        if member.member_id in self.members:
+            raise ValueError("Member already exists.")
+        self.members[member.member_id]=member
+
+    def remove_member(self,member_id):
+        """This function is used to remove a member from library."""
+        if member_id not in self.members:
+            raise ValueError("There is no such member.")
+        member=self.members[member_id]
+        if member.borrowed_books:
+            raise ValueError("Member has borrowed books return them first.")
+        del self.members[member_id]
+
+    def list_members(self):
+        """This function is used to list all members present in library."""
+        return self.members.values()
+
+
+
+    
+        
+
+    
+            
+
