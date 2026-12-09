@@ -6,10 +6,13 @@ class Library:
         self.members={}
 
     def add_book(self,book):
-        """This function is used to ass book to the library."""
+        """This function is used to add book to the library."""
         if book.isbn in self.books:
             raise ValueError("Book already exists.")
-        self.books[book.isbn]=book
+        if book.is_valid_isbn10():
+            self.books[book.isbn]=book
+        else:
+            raise ValueError("Invalid ISBN.")
 
 
     def list_books(self):
