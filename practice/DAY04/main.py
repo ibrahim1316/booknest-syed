@@ -2,6 +2,9 @@ from book import Book
 from member import Member
 from library import Library
 from exceptions import BookNotAvailableError
+import logging
+
+logger = logging.getLogger(__name__)
 
 def display_menu():
     print("======Welcome to BookNest======")
@@ -17,6 +20,7 @@ def display_menu():
 
 def main():
     library=Library()
+    logger.info("BookNest application started.")
     while True:
         display_menu()
         choice = input("Enter your choice: ")
@@ -81,13 +85,22 @@ def main():
                             )
      
                 case "8":
+                    logger.info("BookNest application closed.")
                     print("Thank you for using BookNest.")
                     break
                 case _:
-                    print("Invalid Input.")           
+                    print("Invalid Input.")
+                    logger.warning("Invalid menu choice: %s",choice)           
 
         except (ValueError,BookNotAvailableError) as error:
+            logger.error("CLI operation failed: %s",error)
             print(f"Error: {error}")
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        filename="booknest.log",
+        level=logging.INFO,
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        encoding="utf-8"
+    )
     main()
