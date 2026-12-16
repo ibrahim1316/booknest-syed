@@ -1,66 +1,55 @@
-from fastapi import APIRouter,status
-from app.schemas.book import BookCreate
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+
+from app.db.database import get_db
+from app.schemas.book import BookCreate, BookResponse, BookUpdate
+from app.services import book as book_service
 
 router = APIRouter()
 
-books = [
-    {
-        "id": 1,
-        "title": "Python Basics",
-        "author": "John",
-        "category": "Programming"
-    },
-    {
-        "id": 2,
-        "title": "Java Programming",
-        "author": "David",
-        "category": "Programming"
-    },
-    {
-        "id": 3,
-        "title": "SQL Fundamentals",
-        "author": "John",
-        "category": "Database"
-    }
-]
-
-
-@router.get("/{book_id}")
-async def get_book(book_id: int):
-    for book in books:
-        if book["id"] == book_id:
-            return book
-    return {"message":"Book Not Found"}
-
-
-@router.get("/")
-async def get_books(
-    author: str | None = None,
-    category: str | None = None,
-    limit: int = 10
+@router.post(
+    "/",
+    response_model=BookResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def add_book(
+    book_data: BookCreate,
+    db: Session = Depends(get_db)
 ):
-    result = books
+    return book_service.create_book(db,book_data)
 
-    if author:
-        result = [
-            book for book in result
-            if book["author"].lower() == author.lower()
-        ]
 
-    if category:
-        result = [
-            book for book in result
-            if book["category"].lower() == category.lower()
-        ]
 
-    return result[:limit]
+@router.get(
+    "/",
+    response_model=list[BookResponse]
+)
+def get_books(db: Session = Depends(get_db)):
+    return book_service.get_all_books(db)
 
-@router.post("/",status_code=status.HTTP_201_CREATED)
-async def add_book(book : BookCreate):
-    new_book = {
-        "id" : max(b["id"] for b in books)+1,
-        **book.model_dump()
-    }
 
-    books.append(new_book)
-    return new_book
+
+@router.get("/{book_id}",response_model=BookResponse)
+def get_book(
+    book_id: int,
+    db: Session=Depends(get_db)
+):
+    return book_service.get_book_by_id(db,book_id)
+
+
+
+@router.patch("/{book_id}",response_model=BookResponse)
+def update_book(
+    book_id: int,
+    book_data: BookUpdate,
+    db: Session = Depends(get_db)
+):
+    return book_service.update_book(db,book_id,book_data)
+
+
+@router.delete("/{book_id}",status_code=status.HTTP_204_NO_CONTENT)
+def delete_book(book_id: int,db: Session = Depends(get_db)):
+    book_service.delete_book(db,book_id)
+
+    
+
