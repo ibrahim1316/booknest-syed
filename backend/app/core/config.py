@@ -4,7 +4,14 @@ class Settings(BaseSettings):
     APP_NAME:str = "BookNest API"
     APP_VERSION:str = "1.0.0"
     DEBUG:bool = False
+
     database_url: str
+
+    JWT_SECRET_KEY: str
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+
+
 
     model_config = SettingsConfigDict(
         env_file = ".env",
