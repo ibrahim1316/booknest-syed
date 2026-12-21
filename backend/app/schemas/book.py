@@ -20,6 +20,11 @@ class BookResponse(BaseModel):
     available_copies: int
     published_year: int | None
 
+class BookListResponse(BaseModel):
+    items: list[BookResponse]
+    total: int
+    page: int
+    size: int
 
 class BookUpdate(BaseModel):
     isbn: str | None = Field(default=None,min_length=10,max_length=20)

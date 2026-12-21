@@ -1,10 +1,12 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
+from typing import Literal
 
 from app.models.book import Book
 from app.schemas.book import BookCreate,BookUpdate
 
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import or_
 
 from app.models.author import Author
 from app.models.category import Category
@@ -59,8 +61,49 @@ def create_book(db: Session, book_data: BookCreate):
 
 
 
-def get_all_books(db: Session):
-    return db.query(Book).all()
+def get_all_books(db: Session, 
+                  search: str | None = None, 
+                  category_id: int | None = None, 
+                  available_only: bool =False, 
+                  sort_by: str = "newest",
+                  page: int = 1,
+                  size: int =10):
+
+    query = db.query(Book)
+
+    if search:
+        query = query.join(Author).filter(
+            or_(
+                Book.title.ilike(f"%{search}%"),
+                Author.name.ilike(f"%{search}%")
+            )
+        )
+
+    if category_id is not None:
+        query = query.filter(Book.category_id == category_id)
+
+    if available_only:
+        query = query.filter(Book.available_copies > 0)
+
+    if sort_by == "title":
+        query = query.order_by(Book.title.asc())
+
+    if sort_by == "newest":
+        query = query.order_by(Book.id.desc())
+
+    total = query.count()
+
+    offset = (page-1)*size
+
+    books = query.offset(offset).limit(size).all()
+
+
+    return {
+        "items" : books,
+        "total" : total,
+        "page" : page,
+        "size" : size
+    }
 
 
 
