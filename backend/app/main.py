@@ -1,6 +1,6 @@
 from fastapi import FastAPI 
 from app.core.config import settings
-from app.routers import books, auth
+from app.routers import books, auth, authors, categories
 
 
 app = FastAPI(
@@ -30,3 +30,16 @@ app.include_router(
     prefix="/auth",
     tags=["Authentication"]
 )
+
+app.include_router(
+    authors.router,
+    prefix="/authors",
+    tags=["Authors"]
+)
+
+app.include_router(
+    categories.router,
+    prefix="/categories",
+    tags=["Categories"]
+)
+
