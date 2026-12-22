@@ -10,7 +10,7 @@ from sqlalchemy import or_
 
 from app.models.author import Author
 from app.models.category import Category
-
+from app.core.cache import catalog_cache
 
 def create_book(db: Session, book_data: BookCreate):
 
@@ -50,6 +50,8 @@ def create_book(db: Session, book_data: BookCreate):
         db.add(new_book)
         db.commit()
         db.refresh(new_book)
+
+        catalog_cache.clear()
     except IntegrityError:
         db.rollback()
         raise HTTPException(
@@ -168,6 +170,9 @@ def update_book(db: Session, book_id: int, book_data: BookUpdate):
 
         db.commit()
         db.refresh(book)
+
+        catalog_cache.clear()
+
     except IntegrityError:
         db.rollback()
         raise HTTPException(
@@ -191,6 +196,8 @@ def delete_book(db: Session, book_id: int):
     try:
         db.delete(book)
         db.commit()
+
+        catalog_cache.clear()
     except IntegrityError:
         db.rollback()
         raise HTTPException(
