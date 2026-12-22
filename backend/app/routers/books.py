@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status, Query
+from fastapi import APIRouter, Depends, status, Query, Response
 
 from sqlalchemy.orm import Session
 
@@ -9,6 +9,8 @@ from app.schemas.book import BookCreate, BookResponse, BookUpdate, BookListRespo
 from app.services import book as book_service
 from app.core.dependencies import get_current_user, require_role
 from app.models.user import User
+from app.core.cache import catalog_cache
+
 
 router = APIRouter()
 
@@ -20,6 +22,7 @@ def add_book(book_data: BookCreate,db: Session = Depends(get_db), current_user: 
 
 @router.get("/",response_model=BookListResponse)
 def get_books(
+    response: Response,
     page: int = Query(1, ge=1),
     size: int = Query(10,ge=1,le=50),
     search: str | None = None,
@@ -28,7 +31,39 @@ def get_books(
     sort_by: Literal["title", "newest"] = "newest",
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)):
-    return book_service.get_all_books(db,search,category_id,available_only,sort_by,page,size)
+
+    cache_key = (
+        page,
+        size,
+        search,
+        category_id,
+        available_only,
+        sort_by
+    )
+
+    cached_result = catalog_cache.get(cache_key)
+
+    if cached_result is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached_result
+
+    books = book_service.get_all_books(
+        db,
+        search,
+        category_id,
+        available_only,
+        sort_by,
+        page,
+        size
+    )
+
+    books = BookListResponse.model_validate(books).model_dump(mode="json")
+
+    catalog_cache.set(cache_key, books, ttl=60)
+
+    response.headers["X-Cache"] = "MISS"
+
+    return books
 
 
 
