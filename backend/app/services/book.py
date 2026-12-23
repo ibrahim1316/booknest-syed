@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from fastapi import HTTPException, status
 from typing import Literal
 
@@ -7,10 +7,22 @@ from app.schemas.book import BookCreate,BookUpdate
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import or_
+# from sqlalchemy.orm import joinedload
 
 from app.models.author import Author
 from app.models.category import Category
 from app.core.cache import catalog_cache
+
+def get_book_with_relationships(db: Session, book_id: int):
+    return (
+        db.query(Book)
+        .options(
+            selectinload(Book.author),
+            selectinload(Book.category)
+        )
+        .filter(Book.id == book_id)
+        .first()
+    )
 
 def create_book(db: Session, book_data: BookCreate):
 
@@ -59,7 +71,7 @@ def create_book(db: Session, book_data: BookCreate):
             detail="Database constraint violation. Check author_id and category_id."
         )
 
-    return new_book
+    return get_book_with_relationships(db, new_book.id)
 
 
 
@@ -97,7 +109,22 @@ def get_all_books(db: Session,
 
     offset = (page-1)*size
 
-    books = query.offset(offset).limit(size).all()
+    # used for normal loading(lazy)
+    # books = query.offset(offset).limit(size).all()
+
+    # used to solve the N+1 problem with selectinload
+    books = (query
+             .options(
+                selectinload(Book.author),
+                selectinload(Book.category)
+            ).offset(offset).limit(size).all())
+
+    # used to solve the N+1 problem with joinedload
+    # books = (query.options(
+    #         joinedload(Book.author),
+    #         joinedload(Book.category)
+    
+    #     ).offset(offset).limit(size).all())
 
 
     return {
@@ -109,9 +136,10 @@ def get_all_books(db: Session,
 
 
 
+
 def get_book_by_id(db: Session,book_id: int):
 
-    book = db.get(Book,book_id)
+    book = get_book_with_relationships(db, book_id)
     if book is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -180,7 +208,7 @@ def update_book(db: Session, book_id: int, book_data: BookUpdate):
             detail="Database constraint violation"  
         )
 
-    return book
+    return get_book_with_relationships(db, book.id)
 
 
 def delete_book(db: Session, book_id: int):

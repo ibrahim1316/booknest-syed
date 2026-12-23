@@ -5,7 +5,8 @@ class Settings(BaseSettings):
     APP_VERSION:str = "1.0.0"
     DEBUG:bool = False
 
-    database_url: str
+    DATABASE_URL: str
+    TEST_DATABASE_URL: str
 
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"

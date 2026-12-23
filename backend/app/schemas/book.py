@@ -1,5 +1,18 @@
 from pydantic import BaseModel, ConfigDict, Field
 
+class AuthorSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
+
+class CategorySummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
 class BookCreate(BaseModel):
     isbn: str = Field(min_length=10,max_length=20)
     title: str = Field(min_length=1,max_length=255)
@@ -16,6 +29,8 @@ class BookResponse(BaseModel):
     title: str
     author_id: int
     category_id: int
+    author: AuthorSummary
+    category: CategorySummary
     total_copies: int
     available_copies: int
     published_year: int | None
