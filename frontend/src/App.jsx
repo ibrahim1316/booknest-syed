@@ -1,53 +1,45 @@
+import { Routes, Route } from "react-router";
+
 import Layout from "./components/Layout";
-import BookCard from "./components/BookCard";
+
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import BookCatalog from "./pages/BookCatalog";
+import BookDetails from "./pages/BookDetails";
+import AddBook from "./pages/AddBook";
+import EditBook from "./pages/EditBook";
+import MyBorrowings from "./pages/MyBorrowings";
+import LibrarianDashboard from "./pages/LibrarianDashboard";
+
+
 function App(){
-
-  const books = [
-    {
-            id: 1,
-            title: "Atomic Habits",
-            author: "James Clear",
-            isbn: "9780735211292",
-            availableCopies: 5
-        },
-        {
-            id: 2,
-            title: "The Alchemist",
-            author: "Paulo Coelho",
-            isbn: "9780061122415",
-            availableCopies: 3
-        },
-        {
-            id: 3,
-            title: "Clean Code",
-            author: "Robert C. Martin",
-            isbn: "9780132350884",
-            availableCopies: 2
-        },
-        {
-            id: 4,
-            title: "The Pragmatic Programmer",
-            author: "Andrew Hunt",
-            isbn: "9780135957059",
-            availableCopies: 4
-        }
-  ];
-
-  return (
+  return(
     <Layout>
-      <section className="home">
-        <h1>Welcome to BookNest</h1>
-        <p>Explore our book collection.</p>
+      <Routes>
+        <Route path="/" element={<Home />} />
 
-        <div className="book-list">
-          {books.map((book) => (
-            <BookCard 
-              key={books.id}
-              book={book}
-              />
-          ))}
-        </div>
-      </section>
+        <Route path="/books" element={<BookCatalog />} />
+        <Route path="/books/:id" element={<BookDetails />} />
+
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+
+        <Route path="/books/new" element={<AddBook />} />
+        <Route path="/books/:id/edit" element={<EditBook />} />
+
+        <Route path="/my-borrowings" element={<MyBorrowings />} />
+
+        <Route
+          path="/librarian"
+          element={<LibrarianDashboard />}
+        />
+
+        <Route
+          path="*"
+          element={<h1>404 - Page Not Found</h1>}
+        />
+      </Routes>
     </Layout>
   );
 }

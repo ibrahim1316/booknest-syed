@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 function BookCard({ book }){
     return(
         <div className="book-card">
@@ -8,6 +9,10 @@ function BookCard({ book }){
             <p>ISBN: {book.isbn}</p>
 
             <p>Available Copies: {book.availableCopies}</p>
+
+             <Link to={`/books/${book.id}`}>
+                View Details
+            </Link>
 
         </div>
     );

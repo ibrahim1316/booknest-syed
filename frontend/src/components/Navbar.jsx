@@ -1,12 +1,19 @@
+import { NavLink } from "react-router"
+
 function Navbar(){
     return (
         <nav className="navbar">
-            <h2>BookNest</h2>
+            <div className="nav-brand">
+                <NavLink to="/">BookNest</NavLink>
+            </div>
 
             <div className="nav-links">
-                <a href="/">Home</a>
-                <a href="/books">Books</a>
-                <a href="/login">Login</a>
+                <NavLink to="/">Home</NavLink>
+                <NavLink to="/books">Books</NavLink>
+                <NavLink to="/my-borrowings">My Borrowings</NavLink>
+                <NavLink to="/librarian">Librarian</NavLink>
+                <NavLink to="/login">Login</NavLink>
+                <NavLink to="/register">Register</NavLink>
             </div>
 
         </nav>
