@@ -3,7 +3,7 @@ import Footer from "./Footer";
 
 function Layout({ children }){
     return (
-        <div className="layout">
+        <div className="app-layout">
             <Navbar />
 
             <main className="main-content">
