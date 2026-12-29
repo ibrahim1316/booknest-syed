@@ -1,7 +1,12 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router";
+import { apiRequest } from "../services/api";
 
 function Register() {
+
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -11,6 +16,7 @@ function Register() {
 
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -21,7 +27,7 @@ function Register() {
     });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const newErrors = {};
 
@@ -42,11 +48,32 @@ function Register() {
     }
 
     setErrors(newErrors);
+    setMessage("");
 
-    if (Object.keys(newErrors).length === 0) {
-      setMessage("Registration form submitted successfully!");
-    } else {
-      setMessage("");
+    if (Object.keys(newErrors).length > 0) {
+      return;
+    }
+
+    try{
+      setLoading(true);
+
+      await apiRequest("/auth/register","POST", {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password
+      });
+
+      navigate("/login", {
+        state: {
+          message: "Registration successful! Please log in."
+        }
+      });
+
+
+    } catch(error){
+      setMessage(error.message);
+    } finally{
+      setLoading(false);
     }
   }
 
@@ -98,7 +125,9 @@ function Register() {
           <p>{errors.confirmPassword}</p>
         </div>
 
-        <button type="submit">Register</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Registering..." : "Register"}
+          </button>
       </form>
 
       <p>{message}</p>

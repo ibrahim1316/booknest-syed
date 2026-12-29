@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router";
 
 import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -25,14 +26,34 @@ function App(){
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        <Route path="/books/new" element={<AddBook />} />
-        <Route path="/books/:id/edit" element={<EditBook />} />
 
-        <Route path="/my-borrowings" element={<MyBorrowings />} />
+
+        <Route path="/my-borrowings" element={
+          <ProtectedRoute>
+            <MyBorrowings />
+          </ProtectedRoute>
+        }
+         />
+
+        <Route path="/books/new" element={
+          <ProtectedRoute allowedRoles={["librarian"]}>
+            <AddBook />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/books/:id/edit" element={
+          <ProtectedRoute allowedRoles={["librarian"]}>
+            <EditBook />
+          </ProtectedRoute>
+        } />
 
         <Route
           path="/librarian"
-          element={<LibrarianDashboard />}
+          element={
+            <ProtectedRoute allowedRoles={["librarian"]}>
+              <LibrarianDashboard />
+            </ProtectedRoute>
+          }
         />
 
         <Route
