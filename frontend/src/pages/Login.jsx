@@ -1,5 +1,12 @@
 import { useState } from "react";
+import { useNavigate, useLocation } from "react-router";
+import { useAuth } from "../context/AuthContext";
+
 function Login() {
+
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { login } = useAuth();
 
     const [formData, setFormData] = useState({
         email: "",
@@ -7,7 +14,9 @@ function Login() {
     });
 
     const [errors, setErrors] = useState({});
-    const [message, setMessage] = useState("");
+    const [message, setMessage] = useState(location.state?.message || "");
+    const [loading, setLoading] = useState(false);
+
 
     function handleChange(e){
         const {name, value} = e.target;
@@ -17,8 +26,9 @@ function Login() {
         });
     }
 
-    function handleSubmit(e){
+    async function handleSubmit(e){
         e.preventDefault();
+
         const newErrors = {};
 
         if(!formData.email.trim()){
@@ -30,12 +40,25 @@ function Login() {
         }
 
         setErrors(newErrors);
+        setMessage("");
 
-        if(Object.keys(newErrors).length === 0){
-            setMessage("Login form submitted successfully!");
-        }else{
-            setMessage("");
+        if(Object.keys(newErrors).length > 0){
+            return;
         }
+
+        try{
+            setLoading(true);
+
+            await login(formData.email, formData.password);
+
+            setMessage("Login successful!");
+            navigate("/");
+        } catch (error) {
+            setMessage(error.message);
+        } finally {
+            setLoading(false);
+        }
+
     }
 
     return(
@@ -64,7 +87,7 @@ function Login() {
                     />
                     <p>{errors.password}</p>
                 </div>
-                <button type="submit">Login</button>
+                <button type="submit" disabled={loading}>{loading ? "Logging in..." : "Login"}</button>
             </form>
 
             <p>{message}</p>
