@@ -23,7 +23,9 @@ function Navbar(){
 
                 {user ? (
                     <>
-                        <NavLink to="/my-borrowings">My Borrowings</NavLink>
+                        {user.role === "member" && (
+                            <NavLink to="/my-borrowings">My Borrowings</NavLink>
+                        )}
 
                         {user.role === "librarian" && (
 
@@ -33,7 +35,7 @@ function Navbar(){
                             </>
                         )}
 
-                        <span>Wlcome, {user.name}</span>
+                        <span>Welcome, {user.name}</span>
 
                         <button onClick={handleLogout}>Logout</button>
                     </>
