@@ -29,7 +29,7 @@ function App(){
 
 
         <Route path="/my-borrowings" element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["member"]}>
             <MyBorrowings />
           </ProtectedRoute>
         }
