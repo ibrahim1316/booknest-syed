@@ -11,7 +11,15 @@ import BookDetails from "./pages/BookDetails";
 import AddBook from "./pages/AddBook";
 import EditBook from "./pages/EditBook";
 import MyBorrowings from "./pages/MyBorrowings";
-import LibrarianDashboard from "./pages/LibrarianDashboard";
+import Authors from "./pages/Authors";
+import Categories from "./pages/Categories";
+
+import { lazy, Suspense } from "react";
+
+const LibrarianDashboard = lazy(
+  () => import("./pages/LibrarianDashboard")
+);
+
 
 
 function App(){
@@ -20,8 +28,23 @@ function App(){
       <Routes>
         <Route path="/" element={<Home />} />
 
-        <Route path="/books" element={<BookCatalog />} />
-        <Route path="/books/:id" element={<BookDetails />} />
+        <Route
+            path="/books"
+            element={
+                <ProtectedRoute>
+                    <BookCatalog />
+                </ProtectedRoute>
+            }
+        />
+
+        <Route
+            path="/books/:id"
+            element={
+                <ProtectedRoute>
+                    <BookDetails />
+                </ProtectedRoute>
+            }
+        />
 
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -51,7 +74,9 @@ function App(){
           path="/librarian"
           element={
             <ProtectedRoute allowedRoles={["librarian"]}>
-              <LibrarianDashboard />
+              <Suspense fallback={<p>Loading dashboard...</p>}>
+                <LibrarianDashboard />
+              </Suspense>
             </ProtectedRoute>
           }
         />
@@ -60,6 +85,25 @@ function App(){
           path="*"
           element={<h1>404 - Page Not Found</h1>}
         />
+
+        <Route 
+          path="/authors" 
+          element={
+            <ProtectedRoute>
+              <Authors/>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/categories"
+          element={
+            <ProtectedRoute>
+              <Categories/>
+            </ProtectedRoute>
+          }
+        />
+
       </Routes>
     </Layout>
   );
