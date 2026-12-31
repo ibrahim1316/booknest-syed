@@ -18,11 +18,13 @@ function Navbar(){
             </div>
 
             <div className="nav-links">
-                <NavLink to="/">Home</NavLink>
-                <NavLink to="/books">Books</NavLink>
 
                 {user ? (
                     <>
+                        <NavLink to="/">Home</NavLink>
+                        <NavLink to="/books">Books</NavLink>
+                        <NavLink to="/authors">Authors</NavLink>
+                        <NavLink to="/categories">Categories</NavLink>
                         {user.role === "member" && (
                             <NavLink to="/my-borrowings">My Borrowings</NavLink>
                         )}
@@ -34,6 +36,7 @@ function Navbar(){
                                 <NavLink to="/librarian">Librarian Dashboard</NavLink>
                             </>
                         )}
+                        
 
                         <span>Welcome, {user.name}</span>
 
@@ -41,6 +44,7 @@ function Navbar(){
                     </>
                 ) : (
                     <>
+                        <NavLink to="/">Home</NavLink>
                         <NavLink to="/login">Login</NavLink>
                         <NavLink to="/register">Register</NavLink>
                     </>
